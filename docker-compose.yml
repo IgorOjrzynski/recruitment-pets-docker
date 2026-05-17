@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  app:
+    container_name: sellasist_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./application:/var/www
+    command: >
+      sh -c "
+      mkdir -p storage bootstrap/cache &&
+      chown -R www-data:www-data storage bootstrap/cache || true &&
+      chmod -R ug+rwx storage bootstrap/cache || true &&
+      php-fpm
+      "
+    networks:
+      sellasist_network:
+        aliases:
+          - app
+
+  nginx:
+    container_name: sellasist_nginx
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./application:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - sellasist_network
+
+networks:
+  sellasist_network:
+    driver: bridge

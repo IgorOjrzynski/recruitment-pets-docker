@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+.vscode
+application/.git
+application/vendor
+application/node_modules
+application/storage/logs
+application/storage/framework/cache
+application/storage/framework/sessions
+application/storage/framework/views
+docker-compose.override.yml
